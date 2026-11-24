@@ -1,3 +1,11 @@
+import sqlite3
+con = sqlite3.connect("main.db")
+cur = con.cursor()
+
+cur.execute("CREATE TABLE IF NOT EXISTS task(id INTEGER PRIMARY KEY, title TEXT NOT NULL, priority TEXT NOT NULL DEFAULT 'No Priority', category TEXT NOT NULL DEFAULT 'No Category', completed BOOLEAN NOT NULL DEFAULT 0 CHECK(completed in (0, 1)), deletion BOOLEAN NOT NULL DEFAULT 0 CHECK(deletion in (0, 1)))")
+con.commit()
+
+
 tasks = []
 priority_levels = ["High", "high", "Medium", "medium", "Low", "low"]
 next_id = 1
@@ -10,7 +18,12 @@ def increase_id():
 def create_task():
 
     while True:
-        task_title = input("Enter task title: ")
+        task_title = input("Enter task title: ").strip()
+
+        if not task_title:
+            print("Task cannot be empty or just spaces ")
+            continue
+
 
         priority = input("Enter priority level: ")
         while priority not in priority_levels:
@@ -29,6 +42,14 @@ def create_task():
             }
         tasks.append(task)
         increase_id()
+
+        cur.execute("""
+            INSERT INTO task (title, priority, category)
+            VALUES (?, ?, ?)
+        """, (task_title, priority, category))
+
+        con.commit()
+        
 
         if tasks_done == "y":
             break
